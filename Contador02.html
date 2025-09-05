@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de Visitas Mejorado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: white;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 600px;
+            padding: 3rem 2rem;
+            margin: 0 auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .counter-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: white;
+            margin: 2rem 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+            transition: var(--transition);
+        }
+
+        .message {
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .first-visit {
+            background: rgba(76, 201, 240, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .stats-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            min-width: 150px;
+            margin: 0.5rem;
+        }
+
+        .stat i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--success);
+        }
+
+        .info {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .icon-container {
+            margin: 1.5rem 0;
+        }
+
+        .icon-container i {
+            font-size: 4rem;
+            color: white;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes celebrate {
+            0% { transform: translateY(0); }
+            25% { transform: translateY(-10px); }
+            50% { transform: translateY(0); }
+            75% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .counter-display {
+                font-size: 4rem;
+            }
+            
+            .message {
+                font-size: 1.2rem;
+            }
+            
+            .stats-box {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stat {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-eye"></i> Contador de Visitas</h1>
+        
+        <div class="icon-container">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        
+        <div class="counter-display" id="counter">0</div>
+        
+        <div class="message" id="msg">Cargando...</div>
+        
+        <div class="stats-box">
+            <div class="stat">
+                <i class="fas fa-database"></i>
+                <div>Almacenado en localStorage</div>
+            </div>
+            <div class="stat">
+                <i class="fas fa-key"></i>
+                <div>Clave: <span id="key">visit_count</span></div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <p>Este contador persistirá incluso después de cerrar el navegador</p>
+        </div>
+    </div>
+
+    <script>
+        const KEY = "visit_count";
+        const raw = localStorage.getItem(KEY);
+        const current = raw === null ? 0 : Number(raw);
+        const next = current + 1;
+        localStorage.setItem(KEY, String(next));
+
+        // Actualizar la UI
+        document.getElementById('counter').textContent = next;
+        
+        const messageElement = document.getElementById('msg');
+        if (current === 0) {
+            messageElement.textContent = "¡Bienvenido! Esta es tu primera visita.";
+            messageElement.classList.add('first-visit');
+        } else {
+            messageElement.textContent = `Has visitado esta página ${next} veces.`;
+        }
+        
+        // Efecto de animación
+        document.getElementById('counter').style.animation = 'celebrate 0.5s ease';
+        
+        // Mostrar la clave utilizada
+        document.getElementById('key').textContent = KEY;
+    </script>
+</body>
+</html>
